@@ -2,22 +2,22 @@
 
 **Reaction-specific optimization of PHOX ligands** · [中文说明](docs/zh.md)
 
-Given a reference ligand and a reaction, which small structural changes are worth testing? PHOXRefiner explores replacements at a selected site while keeping the rest of the ligand intact. It compares each candidate with the reference under the same reaction conditions.
+PHOXRefiner helps researchers decide which changes to a PHOX ligand are worth testing in an asymmetric reaction. Starting from a reference ligand, it proposes local changes that may improve enantioselectivity while preserving the rest of the structure.
 
-![A reference PHOX ligand and three local edits. Teal highlights the methyl group and its ethyl, isopropyl and n-propyl replacements.](docs/ligand-edits.svg)
+Each comparison pairs a candidate with its reference under the same reaction conditions. The ranking model considers the substrates, metal, solvent and temperature to estimate which ligand is more likely to give a higher absolute enantiomeric excess (ee). The score helps prioritize experiments without predicting the size of the improvement.
 
-*In the demo, three edits replace the highlighted methyl group with ethyl, isopropyl or n-propyl.*
+![A reference PHOX ligand and three candidates with a shared scaffold and different substituents](docs/ligand-edits.svg)
 
 ## How it works
 
-1. **Generate local edits.** The [fragment generator](docs/generator.md) proposes replacements for the selected site.
-2. **Check the structures.** The [screening step](docs/evaluation.md) assembles each ligand, checks stereochemistry and removes duplicate or unchanged structures.
-3. **Rank the candidates.** The [ranking models](docs/rankers.md) estimate which ligand in each pair is more promising for the reaction.
-4. **Learn from feedback.** Selected edits from training tasks guide the next round of generation. Risk-aware feedback gives less weight to uncertain rankings.
+1. **Propose a change.** The [fragment generator](docs/generator.md) suggests replacements at a chosen site. Each proposal specifies how the new fragment attaches to the reference scaffold.
+2. **Screen the assembled ligand.** The [structural checks](docs/evaluation.md) verify the attachment points and stereochemistry. Within each task, the workflow removes duplicate structures and edits that reproduce the reference.
+3. **Compare under the same conditions.** The [ranking models](docs/rankers.md) learn from measured ligand pairs. At inference, they compare the candidate and reference using their structures and the shared reaction conditions.
+4. **Learn from selected edits.** The workflow balances model preference with structural diversity when selecting training examples. Risk-aware feedback gives uncertain comparisons less influence on the next round of training. Test candidates stay out of this process.
 
 ## Quick start
 
-Run the demo from the repository root in a clean Python 3.11 environment. It uses synthetic examples and fixed scores, so you can try it on a CPU without downloading data or model weights.
+Run the demo from the repository root in a clean Python 3.11 environment. It uses synthetic tasks and fixed scores, so you can explore the workflow on a CPU without downloading experimental data or model weights.
 
 ```bash
 python -m pip install ".[core]"
@@ -26,13 +26,23 @@ python -m phoxrefiner demo --out runs/demo
 
 ### Reading the results
 
-The demo illustrates the difference between **candidate count** and **task coverage**. Two of the three structures shown alongside the reference rank above it. Both come from the same task, so only one of the three tasks has a preferred candidate.
+Start with `runs/demo/metrics.json`. The demo reports **two preferred candidates** and **one covered task**. Both candidates belong to the same task. The other two tasks remain in the evaluation even though no candidates passed screening.
 
-| File in `runs/demo/` | What to look for |
+| File in `runs/demo/` | What you can inspect |
 | --- | --- |
-| `test/candidates.jsonl` | Which edits passed the structural checks |
-| `test/counts.jsonl` | Per-task counts, including tasks with no qualifying edits |
-| `metrics.json` | Overall counts and the weights assigned to training examples |
+| `test/audit.json` | How many proposals passed screening and why others were excluded |
+| `test/candidates.jsonl` | The structures that passed screening |
+| `test/scored.jsonl` | Each candidate's scores relative to its reference |
+| `test/counts.jsonl` | Candidate counts for every task, including those with zero results |
+| `train/pool.jsonl` | The pool of edits available for training feedback |
+
+## What the benchmarks measure
+
+**Ligand ranking.** Pair completion tests whether the model can rank two ligands it has seen in other comparisons. Family holdout tests how well the model generalizes when one ligand belongs to a family with a connectivity pattern absent from training.
+
+**Candidate generation.** Each round uses the same test tasks and sampling budget. Counting preferred candidates shows how many alternatives the model identifies. Task coverage shows whether those alternatives span many tasks or cluster in a few.
+
+**Historical replay.** The workflow selects from previously measured ligand pairs before consulting their recorded outcomes. The recorded outcomes show how often the selection favored the better ligand and the average change in absolute ee. Newly generated ligands still require experimental validation.
 
 ## Reproducing the study
 
