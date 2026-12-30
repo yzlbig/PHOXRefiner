@@ -116,19 +116,3 @@ done
 ```
 
 Each run writes `heldout_predictions.jsonl`, `heldout_metrics.json` and `features.jsonl`. Fit the error model on the three disjoint `features.jsonl` files. Pass `--views` to the candidate scoring command for Penalty. Each pair gets ten alternative stereochemically equivalent SMILES views on CPU. A difference at most 1e−5 from the same-device original is treated as numerical noise and replaced with the primary margin. The output fields are `abs_margin`, `aligned_mean`, `margin_std` and `agreement`. The last three describe the ten views relative to the primary direction. A molecule with fewer than ten verified alternatives raises an error. The other feedback arms do not need these extra computations.
-
-## CPU baselines
-
-The classical comparisons use a separate environment with RDKit 2024.09.6 and precomputed splits from the data step. Use a Linux environment for the pinned CPU-only XGBoost wheel. Set `--methods LR RF` to omit XGBoost. Each method defaults to seeds 42, 43 and 44.
-
-```bash
-python3.11 -m venv .venv-classic
-. .venv-classic/bin/activate
-python -m pip install -r requirements/classic.txt
-python -m pip install -e . --no-deps
-for split in pair holdout; do
-  python -m phoxrefiner.rankers classic --data "data/$split" --output "runs/classic/$split"
-done
-```
-
-LR combines signed differences of chiral ligand fingerprints with interactions between each active bit and each of seven reaction fields. RF and XGBoost concatenate signed differences with reaction-side fingerprints and one-hot conditions. All three fit both directions of each training pair, weighted by the clipped absolute ee gap divided by 20. Prediction averages the forward probability and the complement of the reversed probability. Each method and seed has separate validation and test predictions and metrics. The file `test_summary.json` gives the mean and sample standard deviation across seeds. The saved CPU predictions contain `preference` probabilities. The `metrics` command accepts these files too.

@@ -1,8 +1,0 @@
-# Standalone environment for the CPU comparison methods.
-numpy==2.2.5
-scipy==1.15.3
-rdkit==2024.9.6
-scikit-learn==1.7.2
-joblib==1.5.2
-threadpoolctl==3.6.0
-xgboost-cpu==3.0.5

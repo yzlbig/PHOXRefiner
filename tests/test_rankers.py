@@ -141,36 +141,3 @@ class LossTests(unittest.TestCase):
         train, val, _ = pair_loss(out, torch.tensor([10.0]))
         self.assertAlmostEqual(train.item(), 0.5 * math.log(2) + 0.05 * 0.3, places=6)
         self.assertAlmostEqual(val.item(), math.log(2), places=6)
-
-
-@unittest.skipUnless(
-    all(find_spec(package) for package in ("rdkit", "sklearn", "scipy", "numpy")),
-    "Requires the optional CPU baseline environment",
-)
-class ClassicTests(unittest.TestCase):
-    def test_reverse_comparison_and_unknown_conditions(self):
-        import numpy as np
-
-        from phoxrefiner.rankers.classic import evaluate, matrices
-
-        train = [edge("a", "b"), edge("b", "c")]
-        for row in train:
-            row["context"].update(
-                substrate1_smiles="C",
-                substrate2_smiles=None,
-                product_smiles="CC",
-                metal_precursor=None,
-                solvent="A",
-            )
-        test = [dict(train[0], context=dict(train[0]["context"], solvent="unseen"))]
-        xs = matrices({"train": train, "test": test})
-        self.assertEqual(xs["train"]["LR"].shape[1], xs["test"]["LR"].shape[1])
-        self.assertEqual((xs["train"]["LR"][:2] + xs["train"]["LR"][2:]).nnz, 0)
-
-        class Fixed:
-            def predict_proba(self, matrix):
-                return np.array([[0.1, 0.9], [0.7, 0.3]])
-
-        stats, preds = evaluate(Fixed(), xs["test"]["LR"], test)
-        self.assertAlmostEqual(preds[0]["preference"], 0.8)
-        self.assertEqual(stats["pair_strict_accuracy"], 1.0)

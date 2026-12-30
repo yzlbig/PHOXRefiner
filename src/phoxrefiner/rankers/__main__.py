@@ -27,12 +27,6 @@ def main():
     )
     prepare.add_argument("--input", required=True, type=Path)
     prepare.add_argument("--output", required=True, type=Path)
-    classic = commands.add_parser("classic", help="Fit and evaluate the CPU baselines")
-    classic.add_argument("--data", type=Path, required=True)
-    classic.add_argument("--output", type=Path, required=True)
-    baseline_names = ["LR", "RF", "XGBoost"]
-    classic.add_argument("--methods", nargs="+", choices=baseline_names, default=baseline_names)
-    classic.add_argument("--seeds", nargs="+", type=int, default=[42, 43, 44])
     for sub in [train, score, replay]:
         sub.add_argument(
             "--data", type=Path, required=True, help="Directory containing split JSONL files"
@@ -61,13 +55,6 @@ def main():
     replay.add_argument("--split", choices=["val", "test"], default="test")
     replay.add_argument("--views", action="store_true", help="Include ten-view features for F")
     args = parser.parse_args()
-    if args.command == "classic":
-        if len(set(args.methods)) != len(args.methods) or len(set(args.seeds)) != len(args.seeds):
-            parser.error("Each method and each seed must be listed once")
-        from .classic import run as run_baselines
-
-        run_baselines(args)
-        return
     if args.command == "prepare-backbone":
         from .backbone import prepare as prepare_backbone
 
