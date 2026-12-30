@@ -1,6 +1,6 @@
 # Data preparation and split checks
 
-The experimental records, curated edit tasks and historical group assignments are not public. See [data access](../README.md#data-access) to submit a request for individual review. Approval is not guaranteed. The examples below assume you already have authorized local inputs and are using a POSIX shell from the repository root.
+This guide assumes you have authorized local copies of the inputs for your chosen workflow. For questions about the experimental records, curated edit tasks or historical group assignments, see [research data](../README.md#research-data). Run the commands below in a POSIX shell from the repository root.
 
 The `--public` flag selects the reduced input format. Both input formats contain restricted research data. The commands read and write local files only.
 
