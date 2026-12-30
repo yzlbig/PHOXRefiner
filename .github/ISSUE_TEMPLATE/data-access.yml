@@ -1,0 +1,24 @@
+name: Data access request / 数据申请
+description: Request access to specific research data / 申请访问指定范围的研究数据
+title: "[Data access] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Please omit personal contact details, experimental records and confidential information. Do not attach files. The maintainer reviews each request individually. Access is not guaranteed.
+
+        **此申请公开可见。** 请勿填写个人联系方式、粘贴实验记录或上传附件。维护者会逐项审核，不保证提供数据。
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Intended use / 申请用途
+      description: Briefly describe your research question or the result you want to reproduce. / 简述研究目的或希望复现的结果。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Data requested / 所需数据
+      description: Specify the smallest subset needed for your work. / 说明研究所需的最小数据范围。
+    validations:
+      required: true

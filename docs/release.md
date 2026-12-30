@@ -1,7 +1,9 @@
 # Release scope
 
-This directory contains the PHOXRefiner source package, installation files, automated tests, documentation and aggregate benchmarks. The code license, final citation and experimental data distribution terms are pending author approval. A public release should include the approved code license and copyright attribution.
+This repository contains source code, installation instructions, tests, synthetic examples and aggregate benchmarks. The code license and final citation are pending author approval. Third-party models and dependencies retain their own terms.
 
-The model files and original software dependencies retain their own terms. Use the upstream sources in [rankers](rankers.md) and [generator](generator.md). The [data guide](data.md) describes how an authorized maintainer can stage a separate reduced bundle. Its four files contain scientific records even after source annotations and test targets are removed. Review data redistribution rights and provide an access location or request process separately.
+## Research data
 
-Keep private runs, model caches, prepared datasets, raw predictions, original paper sources and access credentials out of source distributions. The included aggregate counts contain no per-reaction structures or measured records.
+The experimental records, curated comparisons, edit tasks and training and evaluation datasets are not public. The [data access form](https://github.com/yzlbig/PHOXRefiner/issues/new?template=data-access.yml) opens a public GitHub Issue. Describe the intended use and the subset you need without posting personal information, files or confidential details. The maintainer reviews requests individually and may decline them.
+
+The [data preparation tools](data.md) operate on authorized local inputs. Even the reduced bundle contains chemical structures and measurements. Keep it outside the repository, along with raw predictions, checkpoints, model caches, private runs and access credentials. The [benchmark tables](../benchmarks/) contain aggregate results only.

@@ -30,6 +30,8 @@ Each task must have exactly one sample at each zero-based draw index. Joint edit
 
 ## Score and count
 
+Score each candidate with the frozen joint contrastive ranker (`--f`, primary) and the frozen pairwise ranker (`--d`). Both checkpoints in this example use training seed 42.
+
 ```bash
 .venv-rankers/bin/python -m phoxrefiner.rankers score --data data/pair \
   --backbone models/bert_pretrained --f runs/F42/best.pt --d runs/D42/best.pt \
@@ -38,7 +40,7 @@ python -m phoxrefiner evaluate --tasks data/generator/test_compact.jsonl \
   --screen runs/test_screen --scored runs/test_scored.jsonl --out runs/test_metrics
 ```
 
-`evaluate` checks that the scored rows cover the same eligible UIDs and structural metadata. H counts candidates with **p_F > 0.5** after deduplicating isomeric SMILES within each task. `both` requires both probabilities above 0.5. `covered` counts tasks with at least one F hit. `distinct_preferred` deduplicates the preferred ligands across the entire evaluation. The mean uses every test task, including tasks without a valid candidate. Test groups and task IDs remain fixed across rounds.
+`evaluate` checks that the scored rows cover the same eligible UIDs and structural metadata. After deduplicating isomeric SMILES within each task, H counts candidates that the primary ranker prefers to the reference (**p_F > 0.5**). `both` counts candidates for which the primary and pairwise probabilities (`p_f` and `p_d`) both exceed 0.5. `covered` counts tasks with at least one candidate preferred by the primary ranker. `distinct_preferred` deduplicates the preferred ligands across the entire evaluation. The mean uses every test task, including tasks without a valid candidate. Test groups and task IDs remain fixed across rounds.
 
 ## Build the next training set
 
@@ -56,7 +58,7 @@ python -m phoxrefiner select --pool runs/pool.jsonl --arm Risk-Ensemble \
 
 Use `--t0-extra` only for the augmented initial training pool. In later rounds omit it and pass `--history` with the previous pool to `pool`. The pool key combines sorted reaction context, canonical reference, edit unit and canonical candidate. Older representatives persist. Among new duplicates, keep the smallest candidate UID. The UID is a 24-hex SHA-256 prefix of task ID, newline and assembled isomeric SMILES. Sorting by UID fixes the tie order. The portable workflow re-scores current strict candidates before merging. The historical batch sometimes scored only new representatives. Check numerical ties when comparing runs.
 
-Greedy selection maximizes `0.8 p_F − 0.2 max_similarity`, starting at zero similarity. Use 1,024-bit Morgan fingerprints of radius 2 and Tanimoto similarity. There is no hard score cutoff for selection. Baseline, Risk and Risk-Ensemble use the same rule. For logits z from F and u from D, Risk uses −|z| and Risk-Ensemble uses −sign(z)(z+u)/2. Rank the full current pool with average ties, scale ranks to [0, 1], then normalize `1 − 0.5 q` to mean one among selected edits. Baseline weights are one. Combine 950 edits with the original 4,989 examples. Use the preceding best adapter and only the latest selection for each update.
+Greedy selection maximizes `0.8 p_F − 0.2 max_similarity`, starting at zero similarity. Use 1,024-bit Morgan fingerprints of radius 2 and Tanimoto similarity. There is no hard score cutoff for selection. Baseline, Risk and Risk-Ensemble use the same rule. Let z be the joint contrastive ranker's logit (`z_f`) and u the pairwise ranker's logit (`z_d`). Risk uses −|z| and Risk-Ensemble uses −sign(z)(z+u)/2. Rank the full current pool with average ties, scale ranks to [0, 1], then normalize `1 − 0.5 q` to mean one among selected edits. Baseline weights are one. Combine 950 edits with the original 4,989 examples. Use the preceding best adapter and only the latest selection for each update.
 
 For the first-round complexity ablation use `--no-complexity` on both training `screen` and `pool`. Keep the test gate unchanged. For Penalty run the three folds in the [ranker guide](rankers.md), fit the training error model with `fit-penalty`, request `--views` when scoring train candidates and pass the resulting model to `select --arm Penalty --model ...`. Penalty subtracts 0.1 times the full-pool adjusted risk percentile at selection and uses unit training weights. Print the exact commands with `python -m phoxrefiner.workflow --profile paper --only penalty t0 t1`.
 
@@ -68,6 +70,6 @@ python -m phoxrefiner replay --split pair --pairs data/pair/test.jsonl \
   --out runs/replay42.json
 ```
 
-Pair orientation uses the low bit of the first SHA-256 byte of the reaction ID and sorted canonical structures joined by vertical bars. On family holdout the unseen ligand is the candidate. The selection budget is the nearest integer to `N × 950 / pool_size` with 1,668 as default. Use 2,093 or 2,311 for the additional fractions. Outcomes enter after selection. The report includes the weight share of wins and weighted mean change in absolute ee in percentage points. The fixed-reference variant renormalizes each group of at least two selected edits. Use matched F/D seeds 42–44 for family holdout and average the three reports. Penalty replay is restricted to pair completion.
+Pair orientation uses the low bit of the first SHA-256 byte of the reaction ID and sorted canonical structures joined by vertical bars. On family holdout the unseen ligand is the candidate. The selection budget is the nearest integer to `N × 950 / pool_size` with 1,668 as default. Use 2,093 or 2,311 for the additional fractions. Outcomes enter after selection. The report includes the weight share of wins and weighted mean change in absolute ee in percentage points. The fixed-reference variant renormalizes each group of at least two selected edits. For family holdout, match the joint contrastive and pairwise rankers by training seed (42, 43 or 44) and average the three reports. Penalty replay is restricted to pair completion.
 
-`compare` accepts one `--left` and one `--right` list of per-task files per round. Match seeds in the same order. The method sums paired differences across seeds within reaction, uses exact two-sided group sign flips and applies Holm correction across the supplied rounds. It bootstraps 10,000 grouped samples, scaling effects to the original task count. The joint scoring stage reruns the union of the 13 strict candidate sets from the shared T0 and four seed-42 branches, then maps one score per UID back to each set. Keep joint and original batch counts separate.
+`compare` accepts one `--left` and one `--right` list of per-task files per round. Match seeds in the same order. The method sums paired differences across seeds within reaction, uses exact two-sided group sign flips and applies Holm correction across the supplied rounds. It bootstraps 10,000 grouped samples, scaling effects to the original task count. The joint scoring stage combines 13 strict candidate sets from the shared initial round and three feedback rounds for each of four seed-42 branches. It scores the union once and maps one score per UID back to each set. Keep joint and original batch counts separate.

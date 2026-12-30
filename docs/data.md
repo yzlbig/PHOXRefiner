@@ -1,6 +1,8 @@
 # Data preparation and split checks
 
-The repository contains code and artificial test fixtures. The experimental records, curated edit tasks and historical group assignments require a separate authorized source. A paper reproduction needs one of the two input sets below. The commands use a POSIX shell from the repository root.
+The experimental records, curated edit tasks and historical group assignments are not public. See [data access](../README.md#data-access) to submit a request for individual review. Approval is not guaranteed. The examples below assume you already have authorized local inputs and are using a POSIX shell from the repository root.
+
+The `--public` flag selects the reduced input format. Both input formats contain restricted research data. The commands read and write local files only.
 
 ## Choose an input set
 
@@ -54,9 +56,9 @@ Append `--dry-run` to `prepare` to check all output digests in memory. The regul
 
 **Keep original outputs private.** The full generator metadata contains historical outcomes and reference answers even on test tasks. Only the system and human turns enter inference. The generator module builds prompts from those two turns and uses a separate metadata allowlist. Do not feed whole JSON objects to a language model.
 
-### Staging a reduced data release
+### Preparing a reduced bundle locally
 
-Data owners can stage a separate bundle after confirming redistribution rights. Choose an unused private directory outside the code checkout as `BUNDLE`.
+Authorized data owners can prepare a reduced bundle for local use. Choose an unused private directory outside the code checkout as `BUNDLE`.
 
 ```bash
 python -m phoxrefiner.data export --source "$RELEASE" --out "$BUNDLE" --dry-run
@@ -84,7 +86,7 @@ python -m phoxrefiner.data prepare --public --source "$BUNDLE" --paper --dry-run
 
 A generator row has `conversations` and `meta`. Training and validation use `system`, `human` and `gpt` turns. Test rows contain only `system` and `human`. The original joint edit has `unit_id=R1+R2` and `masked_site=R1`. The supervised answer starts with `R1: `. Feedback rows use the edit unit prefix. The preparation step appends the compact instruction once. [Generator training](generator.md) removes that suffix for stages using the original prompt. Repeated prompts with different task IDs count separately in the 624-task, 16-draw protocol.
 
-Use [the ranker guide](rankers.md) for D/E/F training and [the generator guide](generator.md) for SFT and sampling.
+Use [the ranker guide](rankers.md) for training the three ligand ranking models and [the generator guide](generator.md) for SFT and sampling.
 
 ## Optional audit from raw experimental records
 
