@@ -1,0 +1,8 @@
+split,ranker_seeds,selected,policy,win_weight_percent,delta_ee_pp
+pair,42,375,Baseline,86.40,25.54
+pair,42,375,Risk,89.57,29.05
+pair,42,375,Risk-Ensemble,89.60,29.09
+pair,42,375,Penalty,86.40,25.53
+holdout,42-44,558,Baseline,75.15,18.37
+holdout,42-44,558,Risk,77.61,20.84
+holdout,42-44,558,Risk-Ensemble,77.72,20.93

@@ -1,0 +1,7 @@
+split,ranker,n,correct42,correct43,correct44
+pair,D,658,594,560,578
+pair,E,658,577,583,577
+pair,F,658,585,586,596
+holdout,D,980,717,696,685
+holdout,E,980,646,708,703
+holdout,F,980,720,723,690

@@ -1,0 +1,2 @@
+-r data.txt
+scipy==1.13.1

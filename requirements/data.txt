@@ -1,0 +1,4 @@
+# CPU environment for released comparison and edit-unit files.
+# For the optional raw-record route see docs/data.md instead.
+numpy==1.26.4
+rdkit==2024.9.6

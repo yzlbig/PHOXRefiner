@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phoxrefiner"
+version = "0.1.0"
+description = "Reference-guided PHOX ligand editing, ranking and feedback"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[project.optional-dependencies]
+core = ["numpy==1.26.4", "rdkit==2024.9.6", "scipy==1.13.1"]
+
+[project.scripts]
+phoxrefiner = "phoxrefiner.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"phoxrefiner.chemistry" = ["limits.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

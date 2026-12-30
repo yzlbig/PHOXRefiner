@@ -1,0 +1,8 @@
+# Standalone CPython 3.11 environment for D/E/F. Install the appropriate
+# PyTorch wheel first when using CUDA. No PyG or rxnfp Python package needed.
+numpy==1.26.4
+rdkit-pypi==2022.9.5
+torch==2.4.0
+transformers==4.56.1
+tokenizers==0.22.2
+safetensors==0.7.0

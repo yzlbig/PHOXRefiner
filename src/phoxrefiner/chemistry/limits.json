@@ -1,0 +1,30 @@
+{
+  "R1": {
+    "heavy": 15,
+    "rotatable": 1,
+    "acyclic_carbon_path": 3,
+    "branches": 2,
+    "stereocenters": 0
+  },
+  "R2": {
+    "heavy": 15,
+    "rotatable": 1,
+    "acyclic_carbon_path": 3,
+    "branches": 2,
+    "stereocenters": 0
+  },
+  "R3": {
+    "heavy": 14,
+    "rotatable": 2,
+    "acyclic_carbon_path": 4,
+    "branches": 2,
+    "stereocenters": 1
+  },
+  "R1+R2": {
+    "heavy": 42,
+    "rotatable": 9,
+    "acyclic_carbon_path": 3,
+    "branches": 2,
+    "stereocenters": 2
+  }
+}
